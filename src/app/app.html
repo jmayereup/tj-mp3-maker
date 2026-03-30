@@ -24,32 +24,85 @@
 
     <div class="controls-row">
       <div class="form-group flex-1">
-        <label for="language-select">Language</label>
-        <select id="language-select" [ngModel]="selectedLanguage()" (ngModelChange)="onLanguageChange($event)">
-          <option *ngFor="let group of voiceGroups" [value]="group.name">{{ group.name }}</option>
-        </select>
+        <label>Language</label>
+        <div class="custom-dropdown-container">
+          <div class="custom-select-trigger" 
+               [class.active]="languageMenuOpen()" 
+               (click)="toggleLanguageMenu($event)">
+            <span>{{ selectedLanguage() }}</span>
+            <div class="dropdown-arrow"></div>
+          </div>
+          <div class="dropdown-menu" *ngIf="languageMenuOpen()">
+            <div *ngFor="let group of voiceGroups" 
+                 class="dropdown-item" 
+                 [class.selected]="selectedLanguage() === group.name"
+                 (click)="selectLanguage(group.name)">
+              {{ group.name }}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="form-group flex-1">
-        <label for="voice-select">Voice</label>
-        <select id="voice-select" [ngModel]="voice()" (ngModelChange)="voice.set($event)">
-          <option *ngFor="let v of filteredVoices()" [value]="v.id">{{ v.name }}</option>
-        </select>
+        <label>Voice</label>
+        <div class="custom-dropdown-container">
+          <div class="custom-select-trigger" 
+               [class.active]="voiceMenuOpen()" 
+               (click)="toggleVoiceMenu($event)">
+            <span>{{ getSelectedVoiceName() }}</span>
+            <div class="dropdown-arrow"></div>
+          </div>
+          <div class="dropdown-menu" *ngIf="voiceMenuOpen()">
+            <div *ngFor="let v of filteredVoices()" 
+                 class="dropdown-item" 
+                 [class.selected]="voice() === v.id"
+                 (click)="selectVoice(v.id)">
+              {{ v.name }}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="controls-row">
       <div class="form-group flex-1">
-        <label for="format-select">Format / Quality</label>
-        <select id="format-select" [ngModel]="format()" (ngModelChange)="format.set($event)">
-          <option *ngFor="let f of formats" [value]="f.id">{{ f.name }}</option>
-        </select>
+        <label>Format / Quality</label>
+        <div class="custom-dropdown-container">
+          <div class="custom-select-trigger" 
+               [class.active]="formatMenuOpen()" 
+               (click)="toggleFormatMenu($event)">
+            <span>{{ getFormatName() }}</span>
+            <div class="dropdown-arrow"></div>
+          </div>
+          <div class="dropdown-menu" *ngIf="formatMenuOpen()">
+            <div *ngFor="let f of formats" 
+                 class="dropdown-item" 
+                 [class.selected]="format() === f.id"
+                 (click)="selectFormat(f.id)">
+              {{ f.name }}
+            </div>
+          </div>
+        </div>
       </div>
+
       <div class="form-group flex-1" *ngIf="format() === 'mp3'">
-        <label for="bitrate-select">Bitrate (kbps)</label>
-        <select id="bitrate-select" [ngModel]="bitrate()" (ngModelChange)="bitrate.set($event)">
-          <option *ngFor="let b of bitrates" [value]="b.id">{{ b.name }}</option>
-        </select>
+        <label>Bitrate (kbps)</label>
+        <div class="custom-dropdown-container">
+          <div class="custom-select-trigger" 
+               [class.active]="bitrateMenuOpen()" 
+               (click)="toggleBitrateMenu($event)">
+            <span>{{ getBitrateName() }}</span>
+            <div class="dropdown-arrow"></div>
+          </div>
+          <div class="dropdown-menu" *ngIf="bitrateMenuOpen()">
+            <div *ngFor="let b of bitrates" 
+                 class="dropdown-item" 
+                 [class.selected]="bitrate() === b.id"
+                 (click)="selectBitrate(b.id)">
+              {{ b.name }}
+            </div>
+          </div>
+        </div>
       </div>
       <div class="flex-1" *ngIf="format() !== 'mp3'"></div>
     </div>

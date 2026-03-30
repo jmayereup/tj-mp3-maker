@@ -22,7 +22,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: radial-gradient(circle at 50% 0%, #161b22 0%, #0d1117 100%);
+  background: black;
 }
 
 h1, h2, h3 {
@@ -30,9 +30,7 @@ h1, h2, h3 {
   margin: 0;
 }
 
-select option {
-  color: black;
-}
+
 
 * {
   box-sizing: border-box;

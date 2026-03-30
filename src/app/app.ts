@@ -1,4 +1,4 @@
-import { Component, signal, ChangeDetectorRef, ViewChild, ElementRef, computed } from '@angular/core';
+import { Component, signal, ChangeDetectorRef, ViewChild, ElementRef, computed, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TtsService } from './tts.service';
@@ -33,6 +33,11 @@ export class App {
   currentTime = signal(0);
   duration = signal(0);
   
+  languageMenuOpen = signal(false);
+  voiceMenuOpen = signal(false);
+  formatMenuOpen = signal(false);
+  bitrateMenuOpen = signal(false);
+
   rawBlob: Blob | null = null;
   error = signal<string | null>(null);
   successMessage = signal<string | null>(null);
@@ -171,6 +176,82 @@ export class App {
     private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef
   ) {}
+
+  @HostListener('document:click')
+  onDocumentClick() {
+    this.closeMenus();
+  }
+
+  closeMenus() {
+    this.languageMenuOpen.set(false);
+    this.voiceMenuOpen.set(false);
+    this.formatMenuOpen.set(false);
+    this.bitrateMenuOpen.set(false);
+  }
+
+  toggleLanguageMenu(event: Event) {
+    event.stopPropagation();
+    const currentState = this.languageMenuOpen();
+    this.closeMenus();
+    this.languageMenuOpen.set(!currentState);
+  }
+
+  toggleVoiceMenu(event: Event) {
+    event.stopPropagation();
+    const currentState = this.voiceMenuOpen();
+    this.closeMenus();
+    this.voiceMenuOpen.set(!currentState);
+  }
+
+  toggleFormatMenu(event: Event) {
+    event.stopPropagation();
+    const currentState = this.formatMenuOpen();
+    this.closeMenus();
+    this.formatMenuOpen.set(!currentState);
+  }
+
+  toggleBitrateMenu(event: Event) {
+    event.stopPropagation();
+    const currentState = this.bitrateMenuOpen();
+    this.closeMenus();
+    this.bitrateMenuOpen.set(!currentState);
+  }
+
+  selectLanguage(lang: string) {
+    this.onLanguageChange(lang);
+    this.closeMenus();
+  }
+
+  selectVoice(voiceId: string) {
+    this.voice.set(voiceId);
+    this.closeMenus();
+  }
+
+  selectFormat(id: string) {
+    this.format.set(id);
+    this.closeMenus();
+  }
+
+  selectBitrate(id: any) {
+    this.bitrate.set(id);
+    this.closeMenus();
+  }
+
+  getSelectedVoiceName(): string {
+    const voices = this.filteredVoices();
+    const v = voices.find(v => v.id === this.voice());
+    return v ? v.name : 'Select Voice';
+  }
+
+  getFormatName(): string {
+    const f = this.formats.find(f => f.id === this.format());
+    return f ? f.name : 'Select Format';
+  }
+
+  getBitrateName(): string {
+    const b = this.bitrates.find(b => b.id === this.bitrate());
+    return b ? b.name : 'Select Bitrate';
+  }
 
   onLanguageChange(newLang: string) {
     this.selectedLanguage.set(newLang);

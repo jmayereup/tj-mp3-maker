@@ -1,6 +1,6 @@
 # Tj-Mp3-Maker
 
-A TTS (Text-to-Speech) generation and storage system. This project consists of a high-performance Angular frontend and a Node.js backend proxy that integrates with the Kokoro-82M TTS engine and Cloudflare R2 storage.
+A TTS (Text-to-Speech) generation and storage system. This project consists of a high-performance Angular frontend and a Node.js backend proxy that integrates with the Kokoro-82M TTS engine and S3 storage.
 
 ## Project Architecture
 
