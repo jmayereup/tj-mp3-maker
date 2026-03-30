@@ -2,7 +2,7 @@ import { Component, signal, ChangeDetectorRef, ViewChild, ElementRef, computed }
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TtsService } from './tts.service';
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 
 interface VoiceGroup {
   name: string;
@@ -24,7 +24,7 @@ export class App {
   voice = signal('af_sky');
   selectedLanguage = signal('American Female');
   format = signal('mp3');
-  bitrate = signal<any>(128);
+  bitrate = signal<any>('vbr-low');
   speed = signal(0.7);
   
   loading = signal(false);
@@ -38,22 +38,15 @@ export class App {
   successMessage = signal<string | null>(null);
 
   bitrates = [
+    { id: 'vbr-low', name: '45-85 kbps (VBR)' },
     { id: 64, name: '64 kbps' },
     { id: 96, name: '96 kbps' },
-    { id: 128, name: '128 kbps' },
-    { id: 192, name: '192 kbps' },
-    { id: 256, name: '256 kbps' },
-    { id: 320, name: '320 kbps' },
-    { id: 'vbr-low', name: '45-85 kbps (VBR)' }
+    { id: 128, name: '128 kbps' }
   ];
 
   formats = [
     { id: 'mp3', name: 'MP3 (Standard)' },
-    { id: 'opus', name: 'Opus (VOIP)' },
-    { id: 'aac', name: 'AAC (Apple)' },
-    { id: 'flac', name: 'FLAC (Lossless)' },
-    { id: 'wav', name: 'WAV (Uncompressed)' },
-    { id: 'pcm', name: 'PCM (Raw)' }
+    { id: 'wav', name: 'WAV (Uncompressed)' }
   ];
 
   voiceGroups: VoiceGroup[] = [

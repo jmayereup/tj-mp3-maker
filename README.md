@@ -1,59 +1,127 @@
-# Mp3Maker
+# Tj-Mp3-Maker
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.5.
+A TTS (Text-to-Speech) generation and storage system. This project consists of a high-performance Angular frontend and a Node.js backend proxy that integrates with the Kokoro-82M TTS engine and Cloudflare R2 storage.
 
-## Development server
+## Project Architecture
 
-To start a local development server, run:
+- **Frontend**: [Angular v21+](https://angular.dev/) - A sleek, premium dashboard for text generation, audio playback, and cloud management.
+- **Backend**: [Express.js](https://expressjs.com/) - A proxy server (running on port 3001) that handles FFmpeg post-processing, bitrate management, and R2 cloud uploads.
+- **TTS Engine**: Kokoro-82M (Proxied via the backend).
 
-```bash
-ng serve
+## Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18+)
+- [FFmpeg](https://ffmpeg.org/) installed on the system path (required for backend audio processing).
+
+### Backend Setup
+
+1. Navigate to the `backend/` directory (if separate) or ensure `.env` is configured in the root.
+2. The backend requires the following environment variables:
+   ```env
+   TTS_SERVER_URL=http://localhost:3000/v1/audio/speech
+   R2_ENDPOINT=your_r2_endpoint
+   R2_ACCESS_KEY_ID=your_access_key
+   R2_SECRET_ACCESS_KEY=your_secret_key
+   R2_BUCKET_NAME=your_bucket_name
+   R2_PUBLIC_URL=your_public_cdn_url
+   ```
+3. Start the backend:
+   ```bash
+   node backend/index.js
+   ```
+   The backend will run at `http://localhost:3001`.
+
+### Frontend Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:4200/` in your browser.
+
+---
+
+## API Documentation (for External UIs)
+
+The backend is designed to be accessible by external user interfaces. It handles CORS automatically.
+
+### 1. Generate Speech
+**Endpoint**: `POST http://localhost:3001/v1/audio/speech`
+
+**Body (`application/json`)**:
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `input` | `string` | **Required** | The text to convert to speech. |
+| `voice` | `string` | `af_sky` | The Kokoro voice ID (e.g., `af_bella`, `am_adam`). |
+| `model` | `string` | `tts-1` | The TTS model identifier. |
+| `response_format` | `string` | `mp3` | Format: `mp3` or `wav`. |
+| `bitrate` | `number \| string` | `vbr-low` | `vbr-low` (45-85kbps) or a numeric bitrate (e.g., `128`). |
+| `speed` | `number` | `0.7` | Speech speed multiplier (0.5 to 2.0). |
+
+**Response**: Binary audio stream.
+
+#### Example Fetch (JavaScript):
+```javascript
+const response = await fetch('http://localhost:3001/v1/audio/speech', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    input: "Hello from the external UI!",
+    voice: "af_bella",
+    response_format: "mp3",
+    bitrate: "vbr-low",
+    speed: 1.0
+  })
+});
+
+const blob = await response.blob();
+const audioUrl = URL.createObjectURL(blob);
+const audio = new Audio(audioUrl);
+audio.play();
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### 2. Upload Audio to Cloud (R2)
+**Endpoint**: `POST http://localhost:3001/audio/upload`
 
-## Code scaffolding
+**Query Parameters**:
+- `voice`: (Optional) Voice name for the filename.
+- `format`: (Optional) File extension (default: `mp3`).
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+**Body**: Raw binary audio data.
 
-```bash
-ng generate component component-name
+**Response (`application/json`)**:
+```json
+{
+  "url": "https://your-public-cdn.com/voice-timestamp.mp3"
+}
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+#### Example Upload:
+```javascript
+const response = await fetch('http://localhost:3001/audio/upload?voice=sky&format=mp3', {
+  method: 'POST',
+  headers: { 'Content-Type': 'audio/mp3' },
+  body: audioBlob // The Blob received from the generate endpoint
+});
 
-```bash
-ng generate --help
+const { url } = await response.json();
+console.log('Public URL:', url);
 ```
 
-## Building
+---
 
-To build the project run:
+## Development & Testing
 
-```bash
-ng build
-```
+- **Unit Tests**: `ng test`
+- **Build**: `ng build`
+- **Lint**: `ng lint` (if configured)
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## License
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+MIT
