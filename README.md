@@ -16,18 +16,18 @@ I use the docker image from https://github.com/lucasjinreal/Kokoros, but any Ope
 - [Node.js](https://nodejs.org/) (v18+)
 - [FFmpeg](https://ffmpeg.org/) installed on the system path (required for backend audio processing).
 
-### Backend Setup
+### Storage Setup (S3 Compatible)
 
-1. Navigate to the `backend/` directory (if separate) or ensure `.env` is configured in the root.
-2. The backend requires the following environment variables:
-   ```env
-   TTS_SERVER_URL=http://localhost:3000/v1/audio/speech
-   R2_ENDPOINT=your_r2_endpoint
-   R2_ACCESS_KEY_ID=your_access_key
-   R2_SECRET_ACCESS_KEY=your_secret_key
-   R2_BUCKET_NAME=your_bucket_name
-   R2_PUBLIC_URL=your_public_cdn_url
-   ```
+The system supports any S3-compatible storage (AWS S3, Cloudflare R2, DigitalOcean Spaces). Configure the following in your `.env`:
+
+```env
+S3_ACCESS_KEY_ID=your_access_key
+S3_SECRET_ACCESS_KEY=your_secret_key
+S3_BUCKET_NAME=your_bucket_name
+S3_REGION=auto
+S3_ENDPOINT=https://your_account_id.r2.cloudflarestorage.com # Optional (leave empty for AWS)
+S3_PUBLIC_URL=https://your_public_cdn_url
+```
 3. Start the backend:
    ```bash
    node backend/index.js

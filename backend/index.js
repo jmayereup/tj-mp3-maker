@@ -18,14 +18,15 @@ const KOKORO_URL = process.env.TTS_SERVER_URL || 'http://localhost:3000/v1/audio
 app.use(cors());
 app.use(express.json());
 
-// R2 Client
+// S3 Client (Compatible with AWS, R2, DigitalOcean, etc.)
 const s3 = new S3Client({
-  region: 'auto',
-  endpoint: process.env.R2_ENDPOINT,
+  region: process.env.S3_REGION || 'auto',
+  endpoint: process.env.S3_ENDPOINT,
   credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+    accessKeyId: process.env.S3_ACCESS_KEY_ID,
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
   },
+  forcePathStyle: !!process.env.S3_ENDPOINT, // Often needed for non-AWS S3
 });
 
 app.post('/v1/audio/speech', async (req, res) => {
@@ -89,7 +90,7 @@ app.post('/audio/upload', express.raw({ type: 'audio/*', limit: '10mb' }), async
     console.log(`Uploading to R2: ${fileName}`);
 
     const command = new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME,
+      Bucket: process.env.S3_BUCKET_NAME,
       Key: fileName,
       Body: req.body,
       ContentType: `audio/${format}`,
@@ -97,7 +98,7 @@ app.post('/audio/upload', express.raw({ type: 'audio/*', limit: '10mb' }), async
 
     await s3.send(command);
     
-    const publicUrl = `${process.env.R2_PUBLIC_URL}/${fileName}`;
+    const publicUrl = `${process.env.S3_PUBLIC_URL}/${fileName}`;
     res.json({ url: publicUrl });
 
   } catch (error) {
