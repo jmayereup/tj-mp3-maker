@@ -182,6 +182,19 @@ export class App {
     this.closeMenus();
   }
 
+  async pasteFromClipboard() {
+    try {
+      const clipboardText = await navigator.clipboard.readText();
+      if (clipboardText) {
+        this.text.set(clipboardText);
+      }
+    } catch (err) {
+      console.error('Failed to read clipboard', err);
+      this.error.set('Could not access clipboard. Please paste manually.');
+      setTimeout(() => this.error.set(null), 3000);
+    }
+  }
+
   closeMenus() {
     this.languageMenuOpen.set(false);
     this.voiceMenuOpen.set(false);
