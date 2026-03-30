@@ -132,6 +132,17 @@ textarea {
   border: 1px solid rgba(248, 81, 73, 0.2);
 }
 
+.success-message {
+  color: #3fb950;
+  background: rgba(63, 185, 80, 0.1);
+  padding: 1rem;
+  border-radius: 12px;
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  border: 1px solid rgba(63, 185, 80, 0.2);
+}
+
 .result-section {
   margin-top: 3rem;
   padding-top: 2rem;
@@ -145,7 +156,7 @@ textarea {
   align-items: center;
   gap: 1.5rem;
   background: rgba(255, 255, 255, 0.05);
-  padding: 1.5rem;
+  padding: 1.2rem;
   border-radius: 20px;
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
@@ -223,11 +234,12 @@ textarea {
   transition: transform 0.2s ease;
 }
 
-.progress-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.5);
+.player-actions {
+  display: flex;
+  gap: 0.8rem;
 }
 
-.download-btn-mini {
+.action-btn-mini {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--glass-border);
   color: white;
@@ -241,9 +253,14 @@ textarea {
   transition: all 0.2s ease;
 }
 
-.download-btn-mini:hover {
+.action-btn-mini:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.15);
   transform: translateY(-2px);
+}
+
+.action-btn-mini:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .icon-svg {
@@ -256,6 +273,15 @@ textarea {
   width: 24px;
   height: 24px;
   border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.spinner-mini {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
   border-top-color: #fff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -293,9 +319,14 @@ textarea {
     flex-direction: column;
     align-items: stretch;
     padding: 1rem;
+    gap: 1rem;
   }
   
   .play-pause-btn {
     align-self: center;
+  }
+  
+  .player-actions {
+    justify-content: center;
   }
 }

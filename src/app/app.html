@@ -12,18 +12,34 @@
 
     <div class="controls-row">
       <div class="form-group flex-1">
-        <label for="model-select">Model</label>
-        <select id="model-select" [ngModel]="model()" (ngModelChange)="model.set($event)">
-          <option *ngFor="let m of models" [value]="m">{{ m }}</option>
+        <label for="language-select">Language</label>
+        <select id="language-select" [ngModel]="selectedLanguage()" (ngModelChange)="onLanguageChange($event)">
+          <option *ngFor="let group of voiceGroups" [value]="group.name">{{ group.name }}</option>
         </select>
       </div>
 
       <div class="form-group flex-1">
         <label for="voice-select">Voice</label>
         <select id="voice-select" [ngModel]="voice()" (ngModelChange)="voice.set($event)">
-          <option *ngFor="let v of voices" [value]="v.id">{{ v.name }}</option>
+          <option *ngFor="let v of filteredVoices()" [value]="v.id">{{ v.name }} ({{ v.id }})</option>
         </select>
       </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="form-group flex-1">
+        <label for="format-select">Format / Quality</label>
+        <select id="format-select" [ngModel]="format()" (ngModelChange)="format.set($event)">
+          <option *ngFor="let f of formats" [value]="f.id">{{ f.name }}</option>
+        </select>
+      </div>
+      <div class="form-group flex-1" *ngIf="format() === 'mp3'">
+        <label for="bitrate-select">Bitrate (kbps)</label>
+        <select id="bitrate-select" [ngModel]="bitrate()" (ngModelChange)="bitrate.set($event)">
+          <option *ngFor="let b of bitrates" [value]="b">{{ b }}</option>
+        </select>
+      </div>
+      <div class="flex-1" *ngIf="format() !== 'mp3'"></div>
     </div>
 
     <div class="action-buttons">
@@ -35,6 +51,10 @@
 
     <div *ngIf="error()" class="error-message">
       {{ error() }}
+    </div>
+
+    <div *ngIf="successMessage()" class="success-message">
+      {{ successMessage() }}
     </div>
 
     <!-- Hidden native player for logic -->
@@ -63,11 +83,22 @@
           </div>
         </div>
 
-        <button (click)="downloadAudio()" class="download-btn-mini" title="Download MP3">
-          <svg viewBox="0 0 24 24" class="icon-svg">
-            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
-          </svg>
-        </button>
+        <div class="player-actions">
+          <button (click)="uploadToR2()" class="action-btn-mini" [disabled]="uploading()" title="Upload to R2 & Copy Link">
+            <span *ngIf="!uploading()">
+              <svg viewBox="0 0 24 24" class="icon-svg">
+                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+              </svg>
+            </span>
+            <span *ngIf="uploading()" class="spinner-mini"></span>
+          </button>
+
+          <button (click)="downloadAudio()" class="action-btn-mini" title="Download Locally">
+            <svg viewBox="0 0 24 24" class="icon-svg">
+              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   </div>

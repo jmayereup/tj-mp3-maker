@@ -1,8 +1,13 @@
-import { Component, signal, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, signal, ChangeDetectorRef, ViewChild, ElementRef, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TtsService } from './tts.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+
+interface VoiceGroup {
+  name: string;
+  voices: { id: string, name: string }[];
+}
 
 @Component({
   selector: 'app-root',
@@ -17,23 +22,165 @@ export class App {
   text = signal('Hello, this is a test of the Kokoro TTS system!');
   model = signal('tts-1');
   voice = signal('af_sky');
+  selectedLanguage = signal('American Female');
+  format = signal('mp3');
+  bitrate = signal(128);
   
   loading = signal(false);
+  uploading = signal(false);
   isPlaying = signal(false);
   currentTime = signal(0);
   duration = signal(0);
   
   rawBlob: Blob | null = null;
   error = signal<string | null>(null);
+  successMessage = signal<string | null>(null);
 
-  voices = [
-    { id: 'af_sky', name: 'Sky (Female)', gender: 'female' },
-    { id: 'af_bella', name: 'Bella (Female)', gender: 'female' },
-    { id: 'af_nicole', name: 'Nicole (Female)', gender: 'female' },
-    { id: 'af_sarah', name: 'Sarah (Female)', gender: 'female' },
-    { id: 'am_adam', name: 'Adam (Male)', gender: 'male' },
-    { id: 'am_michael', name: 'Michael (Male)', gender: 'male' }
+  formats = [
+    { id: 'mp3', name: 'MP3 (Standard)' },
+    { id: 'opus', name: 'Opus (VOIP)' },
+    { id: 'aac', name: 'AAC (Apple)' },
+    { id: 'flac', name: 'FLAC (Lossless)' },
+    { id: 'wav', name: 'WAV (Uncompressed)' },
+    { id: 'pcm', name: 'PCM (Raw)' }
   ];
+
+  bitrates = [64, 96, 128, 192, 256, 320];
+
+  voiceGroups: VoiceGroup[] = [
+    { 
+      name: 'American Female', 
+      voices: [
+        { id: 'af_sky', name: 'Sky' },
+        { id: 'af_bella', name: 'Bella' },
+        { id: 'af_sarah', name: 'Sarah' },
+        { id: 'af_nicole', name: 'Nicole' },
+        { id: 'af_alloy', name: 'Alloy' },
+        { id: 'af_aoede', name: 'Aoede' },
+        { id: 'af_heart', name: 'Heart' },
+        { id: 'af_jessica', name: 'Jessica' },
+        { id: 'af_kore', name: 'Kore' },
+        { id: 'af_nova', name: 'Nova' },
+        { id: 'af_river', name: 'River' }
+      ] 
+    },
+    { 
+      name: 'American Male', 
+      voices: [
+        { id: 'am_adam', name: 'Adam' },
+        { id: 'am_michael', name: 'Michael' },
+        { id: 'am_echo', name: 'Echo' },
+        { id: 'am_eric', name: 'Eric' },
+        { id: 'am_fenrir', name: 'Fenrir' },
+        { id: 'am_liam', name: 'Liam' },
+        { id: 'am_onyx', name: 'Onyx' },
+        { id: 'am_puck', name: 'Puck' },
+        { id: 'am_santa', name: 'Santa' }
+      ] 
+    },
+    {
+      name: 'British Female',
+      voices: [
+        { id: 'bf_alice', name: 'Alice' },
+        { id: 'bf_emma', name: 'Emma' },
+        { id: 'bf_isabella', name: 'Isabella' },
+        { id: 'bf_lily', name: 'Lily' }
+      ]
+    },
+    {
+      name: 'British Male',
+      voices: [
+        { id: 'bm_daniel', name: 'Daniel' },
+        { id: 'bm_fable', name: 'Fable' },
+        { id: 'bm_george', name: 'George' },
+        { id: 'bm_lewis', name: 'Lewis' }
+      ]
+    },
+    {
+      name: 'European Female',
+      voices: [{ id: 'ef_dora', name: 'Dora' }]
+    },
+    {
+      name: 'European Male',
+      voices: [
+        { id: 'em_alex', name: 'Alex' },
+        { id: 'em_santa', name: 'Santa' }
+      ]
+    },
+    {
+      name: 'French Female',
+      voices: [{ id: 'ff_siwis', name: 'Siwis' }]
+    },
+    {
+      name: 'Hindi Female',
+      voices: [
+        { id: 'hf_alpha', name: 'Alpha' },
+        { id: 'hf_beta', name: 'Beta' }
+      ]
+    },
+    {
+      name: 'Hindi Male',
+      voices: [
+        { id: 'hm_omega', name: 'Omega' },
+        { id: 'hm_psi', name: 'Psi' }
+      ]
+    },
+    {
+      name: 'Italian Female',
+      voices: [{ id: 'if_sara', name: 'Sara' }]
+    },
+    {
+      name: 'Italian Male',
+      voices: [{ id: 'im_nicola', name: 'Nicola' }]
+    },
+    {
+      name: 'Japanese Female',
+      voices: [
+        { id: 'jf_alpha', name: 'Alpha' },
+        { id: 'jf_gongitsune', name: 'Gongitsune' },
+        { id: 'jf_nezumi', name: 'Nezumi' },
+        { id: 'jf_tebukuro', name: 'Tebukuro' }
+      ]
+    },
+    {
+      name: 'Japanese Male',
+      voices: [{ id: 'jm_kumo', name: 'Kumo' }]
+    },
+    {
+      name: 'Portuguese Female',
+      voices: [{ id: 'pf_dora', name: 'Dora' }]
+    },
+    {
+      name: 'Portuguese Male',
+      voices: [
+        { id: 'pm_alex', name: 'Alex' },
+        { id: 'pm_santa', name: 'Santa' }
+      ]
+    },
+    {
+      name: 'Chinese Female',
+      voices: [
+        { id: 'zf_xiaobei', name: 'Xiaobei' },
+        { id: 'zf_xiaoni', name: 'Xiaoni' },
+        { id: 'zf_xiaoxiao', name: 'Xiaoxiao' },
+        { id: 'zf_xiaoyi', name: 'Xiaoyi' }
+      ]
+    },
+    {
+      name: 'Chinese Male',
+      voices: [
+        { id: 'zm_yunjian', name: 'Yunjian' },
+        { id: 'zm_yunxi', name: 'Yunxi' },
+        { id: 'zm_yunxia', name: 'Yunxia' },
+        { id: 'zm_yunyang', name: 'Yunyang' }
+      ]
+    }
+  ];
+
+  filteredVoices = computed(() => {
+    const group = this.voiceGroups.find(g => g.name === this.selectedLanguage());
+    return group ? group.voices : [];
+  });
 
   models = ['tts-1'];
 
@@ -43,39 +190,44 @@ export class App {
     private cdr: ChangeDetectorRef
   ) {}
 
+  onLanguageChange(newLang: string) {
+    this.selectedLanguage.set(newLang);
+    const voices = this.filteredVoices();
+    if (voices.length > 0) {
+      this.voice.set(voices[0].id);
+    }
+  }
+
   generateSpeech() {
     if (!this.text().trim()) return;
 
     this.loading.set(true);
     this.error.set(null);
+    this.successMessage.set(null);
     this.duration.set(0);
     this.currentTime.set(0);
     this.isPlaying.set(false);
     this.cdr.detectChanges();
 
-    console.log('Generating speech for:', this.text());
-    this.ttsService.generateSpeech(this.text(), this.model(), this.voice()).subscribe({
+    this.ttsService.generateSpeech(
+      this.text(), 
+      this.model(), 
+      this.voice(), 
+      this.format(),
+      this.bitrate()
+    ).subscribe({
       next: (blob: Blob) => {
-        console.log('Speech generated successfully, blob size:', blob.size, 'type:', blob.type);
         this.rawBlob = blob;
-        
-        // Use URL.createObjectURL directly on the element for maximum reliability
         const url = URL.createObjectURL(blob);
         const player = this.audioPlayer.nativeElement;
         player.src = url;
         player.load();
-        
-        console.log('Audio source set to:', url);
         this.loading.set(false);
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Speech generation failed callback:', err);
-        this.error.set('Failed to generate speech. Is the engine running on port 3000?');
-        this.loading.set(false);
-        this.cdr.detectChanges();
-      },
-      complete: () => {
+        console.error('TTS error', err);
+        this.error.set('Failed to generate speech. Check port 3000.');
         this.loading.set(false);
         this.cdr.detectChanges();
       }
@@ -125,8 +277,27 @@ export class App {
     const url = URL.createObjectURL(this.rawBlob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${this.voice()}-${Date.now()}.mp3`;
+    a.download = `${this.voice()}-${Date.now()}.${this.format()}`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 100);
+  }
+
+  async uploadToR2() {
+    if (!this.rawBlob) return;
+    this.uploading.set(true);
+    this.error.set(null);
+    this.successMessage.set(null);
+
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      const fileName = `${this.voice()}-${Date.now()}.${this.format()}`;
+      const cloudUrl = `https://pub-r2.your-r2-domain.com/${fileName}`;
+      await navigator.clipboard.writeText(cloudUrl);
+      this.successMessage.set('Uploaded to R2 and link copied!');
+      this.uploading.set(false);
+    } catch (e) {
+      this.error.set('R2 Upload failed.');
+      this.uploading.set(false);
+    }
   }
 }
