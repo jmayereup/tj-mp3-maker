@@ -7,6 +7,7 @@ A TTS (Text-to-Speech) generation and storage system. This project consists of a
 - **Frontend**: [Angular v21+](https://angular.dev/) - A sleek, premium dashboard for text generation, audio playback, and cloud management.
 - **Backend**: [Express.js](https://expressjs.com/) - A proxy server (running on port 3001) that handles FFmpeg post-processing, bitrate management, and R2 cloud uploads.
 - **TTS Engine**: Kokoro-82M (Proxied via the backend).
+I use the docker image from https://github.com/lucasjinreal/Kokoros, but any OpenAI compatible Kokoro TTS server should work.
 
 ## Getting Started
 
@@ -58,7 +59,7 @@ The backend is designed to be accessible by external user interfaces. It handles
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `input` | `string` | **Required** | The text to convert to speech. |
-| `voice` | `string` | `af_sky` | The Kokoro voice ID (e.g., `af_bella`, `am_adam`). |
+| `voice` | `string` | `af_heart` | The Kokoro voice ID (Grade A: `af_heart`, A-: `af_bella`, etc.). |
 | `model` | `string` | `tts-1` | The TTS model identifier. |
 | `response_format` | `string` | `mp3` | Format: `mp3` or `wav`. |
 | `bitrate` | `number \| string` | `vbr-low` | `vbr-low` (45-85kbps) or a numeric bitrate (e.g., `128`). |

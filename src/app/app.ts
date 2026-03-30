@@ -21,7 +21,7 @@ export class App {
 
   text = signal('Hello, this is a test of the Kokoro TTS system!');
   model = signal('tts-1');
-  voice = signal('af_sky');
+  voice = signal('af_heart');
   selectedLanguage = signal('American Female');
   format = signal('mp3');
   bitrate = signal<any>('vbr-low');
@@ -53,128 +53,108 @@ export class App {
     { 
       name: 'American Female', 
       voices: [
-        { id: 'af_sky', name: 'Sky' },
-        { id: 'af_bella', name: 'Bella' },
-        { id: 'af_sarah', name: 'Sarah' },
-        { id: 'af_nicole', name: 'Nicole' },
-        { id: 'af_alloy', name: 'Alloy' },
-        { id: 'af_aoede', name: 'Aoede' },
-        { id: 'af_heart', name: 'Heart' },
-        { id: 'af_jessica', name: 'Jessica' },
-        { id: 'af_kore', name: 'Kore' },
-        { id: 'af_nova', name: 'Nova' },
-        { id: 'af_river', name: 'River' }
+        { id: 'af_heart', name: 'Heart (A) ❤️' },
+        { id: 'af_bella', name: 'Bella (A-) 🔥' },
+        { id: 'af_nicole', name: 'Nicole (B-) 🎧' },
+        { id: 'af_aoede', name: 'Aoede (C+)' },
+        { id: 'af_kore', name: 'Kore (C+)' },
+        { id: 'af_sarah', name: 'Sarah (C+)' },
+        { id: 'af_nova', name: 'Nova (C)' },
+        { id: 'af_alloy', name: 'Alloy (C)' },
+        { id: 'af_sky', name: 'Sky (C-)' },
+        { id: 'af_jessica', name: 'Jessica (D)' },
+        { id: 'af_river', name: 'River (D)' }
       ] 
     },
     { 
       name: 'American Male', 
       voices: [
-        { id: 'am_adam', name: 'Adam' },
-        { id: 'am_michael', name: 'Michael' },
-        { id: 'am_echo', name: 'Echo' },
-        { id: 'am_eric', name: 'Eric' },
-        { id: 'am_fenrir', name: 'Fenrir' },
-        { id: 'am_liam', name: 'Liam' },
-        { id: 'am_onyx', name: 'Onyx' },
-        { id: 'am_puck', name: 'Puck' },
-        { id: 'am_santa', name: 'Santa' }
+        { id: 'am_fenrir', name: 'Fenrir (C+)' },
+        { id: 'am_michael', name: 'Michael (C+)' },
+        { id: 'am_puck', name: 'Puck (C+)' },
+        { id: 'am_echo', name: 'Echo (D)' },
+        { id: 'am_eric', name: 'Eric (D)' },
+        { id: 'am_liam', name: 'Liam (D)' },
+        { id: 'am_onyx', name: 'Onyx (D)' },
+        { id: 'am_adam', name: 'Adam (F+)' },
+        { id: 'am_santa', name: 'Santa (D-)' }
       ] 
     },
     {
       name: 'British Female',
       voices: [
-        { id: 'bf_alice', name: 'Alice' },
-        { id: 'bf_emma', name: 'Emma' },
-        { id: 'bf_isabella', name: 'Isabella' },
-        { id: 'bf_lily', name: 'Lily' }
+        { id: 'bf_emma', name: 'Emma (B-)' },
+        { id: 'bf_isabella', name: 'Isabella (C)' },
+        { id: 'bf_alice', name: 'Alice (D)' },
+        { id: 'bf_lily', name: 'Lily (D)' }
       ]
     },
     {
       name: 'British Male',
       voices: [
-        { id: 'bm_daniel', name: 'Daniel' },
-        { id: 'bm_fable', name: 'Fable' },
-        { id: 'bm_george', name: 'George' },
-        { id: 'bm_lewis', name: 'Lewis' }
-      ]
-    },
-    {
-      name: 'European Female',
-      voices: [{ id: 'ef_dora', name: 'Dora' }]
-    },
-    {
-      name: 'European Male',
-      voices: [
-        { id: 'em_alex', name: 'Alex' },
-        { id: 'em_santa', name: 'Santa' }
+        { id: 'bm_fable', name: 'Fable (C)' },
+        { id: 'bm_george', name: 'George (C)' },
+        { id: 'bm_daniel', name: 'Daniel (D)' },
+        { id: 'bm_lewis', name: 'Lewis (D+)' }
       ]
     },
     {
       name: 'French Female',
-      voices: [{ id: 'ff_siwis', name: 'Siwis' }]
+      voices: [{ id: 'ff_siwis', name: 'Siwis (B-)' }]
+    },
+    { 
+      name: 'Japanese', 
+      voices: [
+        { id: 'jf_alpha', name: 'Alpha (C+)' },
+        { id: 'jf_gongitsune', name: 'Gongitsune (C)' },
+        { id: 'jf_tebukuro', name: 'Tebukuro (C)' },
+        { id: 'jf_nezumi', name: 'Nezumi (C-)' },
+        { id: 'jm_kumo', name: 'Kumo (C-)' }
+      ] 
     },
     {
-      name: 'Hindi Female',
+      name: 'Hindi',
       voices: [
-        { id: 'hf_alpha', name: 'Alpha' },
-        { id: 'hf_beta', name: 'Beta' }
+        { id: 'hf_alpha', name: 'Alpha (C)' },
+        { id: 'hf_beta', name: 'Beta (C)' },
+        { id: 'hm_omega', name: 'Omega (C)' },
+        { id: 'hm_psi', name: 'Psi (C)' }
       ]
     },
     {
-      name: 'Hindi Male',
+      name: 'Italian',
       voices: [
-        { id: 'hm_omega', name: 'Omega' },
-        { id: 'hm_psi', name: 'Psi' }
+        { id: 'if_sara', name: 'Sara (C)' },
+        { id: 'im_nicola', name: 'Nicola (C)' }
       ]
     },
     {
-      name: 'Italian Female',
-      voices: [{ id: 'if_sara', name: 'Sara' }]
-    },
-    {
-      name: 'Italian Male',
-      voices: [{ id: 'im_nicola', name: 'Nicola' }]
-    },
-    {
-      name: 'Japanese Female',
+      name: 'Spanish',
       voices: [
-        { id: 'jf_alpha', name: 'Alpha' },
-        { id: 'jf_gongitsune', name: 'Gongitsune' },
-        { id: 'jf_nezumi', name: 'Nezumi' },
-        { id: 'jf_tebukuro', name: 'Tebukuro' }
+        { id: 'ef_dora', name: 'Dora (Standard)' },
+        { id: 'em_alex', name: 'Alex (Male)' },
+        { id: 'em_santa', name: 'Santa (Male)' }
       ]
     },
     {
-      name: 'Japanese Male',
-      voices: [{ id: 'jm_kumo', name: 'Kumo' }]
-    },
-    {
-      name: 'Portuguese Female',
-      voices: [{ id: 'pf_dora', name: 'Dora' }]
-    },
-    {
-      name: 'Portuguese Male',
+      name: 'Portuguese',
       voices: [
-        { id: 'pm_alex', name: 'Alex' },
-        { id: 'pm_santa', name: 'Santa' }
+        { id: 'pf_dora', name: 'Dora (Standard)' },
+        { id: 'pm_alex', name: 'Alex (Male)' },
+        { id: 'pm_santa', name: 'Santa (Male)' }
       ]
     },
     {
-      name: 'Chinese Female',
+      name: 'Chinese',
       voices: [
-        { id: 'zf_xiaobei', name: 'Xiaobei' },
-        { id: 'zf_xiaoni', name: 'Xiaoni' },
-        { id: 'zf_xiaoxiao', name: 'Xiaoxiao' },
-        { id: 'zf_xiaoyi', name: 'Xiaoyi' }
-      ]
-    },
-    {
-      name: 'Chinese Male',
-      voices: [
-        { id: 'zm_yunjian', name: 'Yunjian' },
-        { id: 'zm_yunxi', name: 'Yunxi' },
-        { id: 'zm_yunxia', name: 'Yunxia' },
-        { id: 'zm_yunyang', name: 'Yunyang' }
+        { id: 'zf_xiaobei', name: 'Xiaobei (D)' },
+        { id: 'zf_xiaoni', name: 'Xiaoni (D)' },
+        { id: 'zf_xiaoxiao', name: 'Xiaoxiao (D)' },
+        { id: 'zf_xiaoyi', name: 'Xiaoyi (D)' },
+        { id: 'zm_yunjian', name: 'Yunjian (D)' },
+        { id: 'zm_yunxi', name: 'Yunxi (D)' },
+        { id: 'zm_yunxia', name: 'Yunxia (D)' },
+        { id: 'zm_yunyang', name: 'Yunyang (D)' }
       ]
     }
   ];

@@ -33,12 +33,20 @@ app.post('/v1/audio/speech', async (req, res) => {
     const { input, model, voice, response_format, bitrate, speed } = req.body;
     console.log(`Generating speech: "${input}" [${voice}, ${response_format}, ${bitrate}kbps, speed: ${speed || 1.0}]`);
 
+    const generationSpeed = speed !== undefined ? parseFloat(speed) : 0.7;
+
     // Call Kokoro engine
     // We request WAV to avoid double compression artifacts before FFmpeg processing
     const response = await axios({
       method: 'post',
       url: KOKORO_URL,
-      data: { input, model, voice, response_format: 'wav' }, 
+      data: { 
+        input, 
+        model, 
+        voice, 
+        response_format: 'wav',
+        speed: generationSpeed
+      }, 
       responseType: 'stream'
     });
 
@@ -49,11 +57,6 @@ app.post('/v1/audio/speech', async (req, res) => {
     // Re-encode using FFmpeg
     let command = ffmpeg(response.data)
       .toFormat(outputFormat);
-
-    // Apply speed adjustment if requested (default to 0.7 for ESL if not provided)
-    if (speed && parseFloat(speed) !== 1.0) {
-      command = command.audioFilters(`atempo=${speed}`);
-    }
 
     if (outputFormat === 'mp3') {
       if (bitrate === 'vbr-low') {

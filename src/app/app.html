@@ -33,7 +33,7 @@
       <div class="form-group flex-1">
         <label for="voice-select">Voice</label>
         <select id="voice-select" [ngModel]="voice()" (ngModelChange)="voice.set($event)">
-          <option *ngFor="let v of filteredVoices()" [value]="v.id">{{ v.name }} ({{ v.id }})</option>
+          <option *ngFor="let v of filteredVoices()" [value]="v.id">{{ v.name }}</option>
         </select>
       </div>
     </div>
