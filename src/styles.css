@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-color: #0d1117;
+  --card-bg: rgba(22, 27, 34, 0.7);
+  --primary-color: #58a6ff;
+  --secondary-color: #30363d;
+  --text-color: #c9d1d9;
+  --text-muted: #8b949e;
+  --accent-gradient: linear-gradient(135deg, #58a6ff 0%, #bc8cff 100%);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --error-color: #f85149;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at 50% 0%, #161b22 0%, #0d1117 100%);
+}
+
+h1, h2, h3 {
+  font-family: 'Outfit', sans-serif;
+  margin: 0;
+}
+
+select option {
+  color: black;
+}
+
+* {
+  box-sizing: border-box;
+}

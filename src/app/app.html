@@ -1,0 +1,74 @@
+<main class="app-container">
+  <div class="glass-card">
+    <header>
+      <h1>TJ MP3 Maker</h1>
+      <p class="subtitle">Generate high-quality speech with Kokoro TTS</p>
+    </header>
+
+    <div class="form-group">
+      <label for="text-input">Text to Speak</label>
+      <textarea id="text-input" [ngModel]="text()" (ngModelChange)="text.set($event)" placeholder="Enter text here..."></textarea>
+    </div>
+
+    <div class="controls-row">
+      <div class="form-group flex-1">
+        <label for="model-select">Model</label>
+        <select id="model-select" [ngModel]="model()" (ngModelChange)="model.set($event)">
+          <option *ngFor="let m of models" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+
+      <div class="form-group flex-1">
+        <label for="voice-select">Voice</label>
+        <select id="voice-select" [ngModel]="voice()" (ngModelChange)="voice.set($event)">
+          <option *ngFor="let v of voices" [value]="v.id">{{ v.name }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button (click)="generateSpeech()" class="btn-primary" [disabled]="loading()">
+        <span *ngIf="!loading()">Generate Audio</span>
+        <span *ngIf="loading()" class="spinner"></span>
+      </button>
+    </div>
+
+    <div *ngIf="error()" class="error-message">
+      {{ error() }}
+    </div>
+
+    <!-- Hidden native player for logic -->
+    <audio #audioPlayer 
+           (timeupdate)="onTimeUpdate()" 
+           (loadedmetadata)="onLoadedMetadata()"
+           (ended)="onEnded()"></audio>
+
+    <!-- Custom Premium Player -->
+    <div *ngIf="duration() > 0" class="result-section">
+      <div class="custom-player">
+        <button (click)="togglePlay()" class="play-pause-btn">
+          <div *ngIf="!isPlaying()" class="play-icon"></div>
+          <div *ngIf="isPlaying()" class="pause-icon"></div>
+        </button>
+
+        <div class="player-controls">
+          <div class="player-info">
+            <span class="time-label">{{ formatTime(currentTime()) }}</span>
+            <input type="range" 
+                   class="progress-slider" 
+                   [max]="duration()" 
+                   [value]="currentTime()"
+                   (input)="seek($event)">
+            <span class="time-label">{{ formatTime(duration()) }}</span>
+          </div>
+        </div>
+
+        <button (click)="downloadAudio()" class="download-btn-mini" title="Download MP3">
+          <svg viewBox="0 0 24 24" class="icon-svg">
+            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
