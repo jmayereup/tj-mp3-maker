@@ -6,7 +6,9 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class TtsService {
-  private apiUrl = 'http://localhost:3000/v1/audio/speech';
+  // Now pointing to our Express proxy instead of directly to Kokoro
+  private apiUrl = 'http://localhost:3001/v1/audio/speech';
+  private uploadUrl = 'http://localhost:3001/audio/upload';
 
   constructor(private http: HttpClient) {}
 
@@ -17,20 +19,26 @@ export class TtsService {
     response_format: string = 'mp3',
     bitrate: number = 128
   ): Observable<Blob> {
-    const body: any = {
+    const body = {
       model,
       input,
       voice,
-      response_format
+      response_format,
+      bitrate
     };
     
-    // Only include bitrate for MP3 if supported by the engine
-    if (response_format === 'mp3') {
-      body.bitrate = bitrate;
-    }
-
     return this.http.post(this.apiUrl, body, {
       responseType: 'blob'
     });
+  }
+
+  uploadToR2(blob: Blob, voice: string, format: string): Observable<{ url: string }> {
+    return this.http.post<{ url: string }>(
+      `${this.uploadUrl}?voice=${voice}&format=${format}`, 
+      blob,
+      {
+        headers: { 'Content-Type': `audio/${format}` }
+      }
+    );
   }
 }

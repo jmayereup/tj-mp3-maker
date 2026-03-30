@@ -36,6 +36,7 @@ export class App {
   error = signal<string | null>(null);
   successMessage = signal<string | null>(null);
 
+  bitrates = [64, 96, 128, 192, 256, 320];
   formats = [
     { id: 'mp3', name: 'MP3 (Standard)' },
     { id: 'opus', name: 'Opus (VOIP)' },
@@ -44,8 +45,6 @@ export class App {
     { id: 'wav', name: 'WAV (Uncompressed)' },
     { id: 'pcm', name: 'PCM (Raw)' }
   ];
-
-  bitrates = [64, 96, 128, 192, 256, 320];
 
   voiceGroups: VoiceGroup[] = [
     { 
@@ -227,7 +226,7 @@ export class App {
       },
       error: (err) => {
         console.error('TTS error', err);
-        this.error.set('Failed to generate speech. Check port 3000.');
+        this.error.set('Failed to generate speech. Check backend on port 3001.');
         this.loading.set(false);
         this.cdr.detectChanges();
       }
@@ -287,17 +286,21 @@ export class App {
     this.uploading.set(true);
     this.error.set(null);
     this.successMessage.set(null);
+    this.cdr.detectChanges();
 
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      const fileName = `${this.voice()}-${Date.now()}.${this.format()}`;
-      const cloudUrl = `https://pub-r2.your-r2-domain.com/${fileName}`;
-      await navigator.clipboard.writeText(cloudUrl);
-      this.successMessage.set('Uploaded to R2 and link copied!');
-      this.uploading.set(false);
-    } catch (e) {
-      this.error.set('R2 Upload failed.');
-      this.uploading.set(false);
-    }
+    this.ttsService.uploadToR2(this.rawBlob, this.voice(), this.format()).subscribe({
+      next: async (res) => {
+        await navigator.clipboard.writeText(res.url);
+        this.successMessage.set('Uploaded to R2 and link copied!');
+        this.uploading.set(false);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('R2 upload failed', err);
+        this.error.set('Cloud upload failed. Check backend logs.');
+        this.uploading.set(false);
+        this.cdr.detectChanges();
+      }
+    });
   }
 }
