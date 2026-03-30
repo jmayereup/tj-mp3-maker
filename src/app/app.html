@@ -10,6 +10,18 @@
       <textarea id="text-input" [ngModel]="text()" (ngModelChange)="text.set($event)" placeholder="Enter text here..."></textarea>
     </div>
 
+    <div class="form-group">
+      <label for="speed-slider">Speech Rate: {{ speed().toFixed(2) }}x</label>
+      <input type="range" id="speed-slider" class="speed-slider" 
+             min="0.25" max="2.0" step="0.05" 
+             [ngModel]="speed()" (ngModelChange)="speed.set($event)">
+      <div class="speed-hints">
+        <span>Slower (ESL)</span>
+        <span>Normal</span>
+        <span>Faster</span>
+      </div>
+    </div>
+
     <div class="controls-row">
       <div class="form-group flex-1">
         <label for="language-select">Language</label>
@@ -36,7 +48,7 @@
       <div class="form-group flex-1" *ngIf="format() === 'mp3'">
         <label for="bitrate-select">Bitrate (kbps)</label>
         <select id="bitrate-select" [ngModel]="bitrate()" (ngModelChange)="bitrate.set($event)">
-          <option *ngFor="let b of bitrates" [value]="b">{{ b }}</option>
+          <option *ngFor="let b of bitrates" [value]="b.id">{{ b.name }}</option>
         </select>
       </div>
       <div class="flex-1" *ngIf="format() !== 'mp3'"></div>

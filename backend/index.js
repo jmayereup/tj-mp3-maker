@@ -13,7 +13,7 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 
 const app = express();
 const PORT = 3001;
-const KOKORO_URL = 'http://localhost:3000/v1/audio/speech';
+const KOKORO_URL = process.env.TTS_SERVER_URL || 'http://localhost:3000/v1/audio/speech';
 
 app.use(cors());
 app.use(express.json());
@@ -30,19 +30,19 @@ const s3 = new S3Client({
 
 app.post('/v1/audio/speech', async (req, res) => {
   try {
-    const { input, model, voice, response_format, bitrate } = req.body;
-    console.log(`Generating speech: "${input}" [${voice}, ${response_format}, ${bitrate}kbps]`);
+    const { input, model, voice, response_format, bitrate, speed } = req.body;
+    console.log(`Generating speech: "${input}" [${voice}, ${response_format}, ${bitrate}kbps, speed: ${speed || 1.0}]`);
 
     // Call Kokoro engine
+    // We request WAV to avoid double compression artifacts before FFmpeg processing
     const response = await axios({
       method: 'post',
       url: KOKORO_URL,
-      data: { input, model, voice, response_format: 'wav' }, // Request WAV for best re-encoding quality
+      data: { input, model, voice, response_format: 'wav' }, 
       responseType: 'stream'
     });
 
     const outputFormat = response_format || 'mp3';
-    const targetBitrate = bitrate || 128;
 
     res.setHeader('Content-Type', `audio/${outputFormat}`);
 
@@ -50,8 +50,18 @@ app.post('/v1/audio/speech', async (req, res) => {
     let command = ffmpeg(response.data)
       .toFormat(outputFormat);
 
+    // Apply speed adjustment if requested (default to 0.7 for ESL if not provided)
+    if (speed && parseFloat(speed) !== 1.0) {
+      command = command.audioFilters(`atempo=${speed}`);
+    }
+
     if (outputFormat === 'mp3') {
-      command = command.audioBitrate(targetBitrate);
+      if (bitrate === 'vbr-low') {
+        // -q:a 9 is roughly 45-85 kbps VBR
+        command = command.audioQuality(9);
+      } else {
+        command = command.audioBitrate(bitrate || 128);
+      }
     }
 
     command

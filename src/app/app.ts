@@ -24,7 +24,8 @@ export class App {
   voice = signal('af_sky');
   selectedLanguage = signal('American Female');
   format = signal('mp3');
-  bitrate = signal(128);
+  bitrate = signal<any>(128);
+  speed = signal(0.7);
   
   loading = signal(false);
   uploading = signal(false);
@@ -36,7 +37,16 @@ export class App {
   error = signal<string | null>(null);
   successMessage = signal<string | null>(null);
 
-  bitrates = [64, 96, 128, 192, 256, 320];
+  bitrates = [
+    { id: 64, name: '64 kbps' },
+    { id: 96, name: '96 kbps' },
+    { id: 128, name: '128 kbps' },
+    { id: 192, name: '192 kbps' },
+    { id: 256, name: '256 kbps' },
+    { id: 320, name: '320 kbps' },
+    { id: 'vbr-low', name: '45-85 kbps (VBR)' }
+  ];
+
   formats = [
     { id: 'mp3', name: 'MP3 (Standard)' },
     { id: 'opus', name: 'Opus (VOIP)' },
@@ -213,7 +223,8 @@ export class App {
       this.model(), 
       this.voice(), 
       this.format(),
-      this.bitrate()
+      this.bitrate(),
+      this.speed()
     ).subscribe({
       next: (blob: Blob) => {
         this.rawBlob = blob;
